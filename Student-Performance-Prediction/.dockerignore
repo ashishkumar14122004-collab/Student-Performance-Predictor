@@ -1,0 +1,48 @@
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pdb
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+ENV/
+
+# Git
+.git/
+.gitignore
+
+# IDE / editor configs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# macOS metadata
+.DS_Store
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+notebooks/.ipynb_checkpoints/
+
+# Logs (generated at runtime; not needed in the image)
+logs/
+
+# Artifacts (generated during training; mount as a volume or build-in after training)
+# Uncomment the line below if you want to exclude pre-built artifacts from the image
+# artifacts/
+
+# Test and CI files
+tests/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Documentation extras
+*.md
+docs/

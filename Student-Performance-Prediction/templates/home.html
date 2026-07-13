@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Performance Predictor</title>
+  <style>
+    /* ── Reset & base ───────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      color: #e0e0e0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    /* ── Header ─────────────────────────────────────────────────────────── */
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    header .badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #e94560, #0f3460);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+    header h1 {
+      font-size: clamp(1.6rem, 4vw, 2.6rem);
+      font-weight: 800;
+      background: linear-gradient(90deg, #e2e2e2, #a8c0ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+    }
+    header p {
+      margin-top: 0.6rem;
+      color: #8a9ab5;
+      font-size: 0.95rem;
+    }
+
+    /* ── Card ────────────────────────────────────────────────────────────── */
+    .card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 1.25rem;
+      backdrop-filter: blur(12px);
+      width: 100%;
+      max-width: 760px;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+    }
+
+    /* ── Section headings inside card ───────────────────────────────────── */
+    .section-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #a8c0ff;
+      margin: 1.8rem 0 1rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid rgba(168,192,255,0.15);
+    }
+    .section-title:first-child { margin-top: 0; }
+
+    /* ── Form grid ───────────────────────────────────────────────────────── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.1rem;
+    }
+    @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #bcc9df;
+      letter-spacing: 0.03em;
+    }
+
+    select, input[type="number"] {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 0.6rem;
+      color: #e0e0e0;
+      font-size: 0.9rem;
+      padding: 0.65rem 0.9rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+    select:focus, input[type="number"]:focus {
+      border-color: #a8c0ff;
+      box-shadow: 0 0 0 3px rgba(168,192,255,0.18);
+    }
+    /* Style the dropdown arrow */
+    select { appearance: none; cursor: pointer; }
+    select option { background: #1a1a2e; }
+
+    /* Remove number input spinner arrows for cleaner look */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { opacity: 0.4; }
+
+    /* ── Submit button ───────────────────────────────────────────────────── */
+    .btn-predict {
+      margin-top: 1.8rem;
+      width: 100%;
+      padding: 0.9rem;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 0.75rem;
+      cursor: pointer;
+      background: linear-gradient(90deg, #e94560 0%, #a855f7 100%);
+      color: #fff;
+      box-shadow: 0 6px 24px rgba(233,69,96,0.35);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-predict:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(233,69,96,0.45);
+    }
+    .btn-predict:active { transform: translateY(0); }
+
+    /* ── Result panel ────────────────────────────────────────────────────── */
+    .result-panel {
+      margin-top: 1.8rem;
+      text-align: center;
+      padding: 1.6rem 1.2rem;
+      border-radius: 1rem;
+      background: linear-gradient(135deg, rgba(168,192,255,0.08), rgba(233,69,96,0.08));
+      border: 1px solid rgba(168,192,255,0.2);
+    }
+    .result-panel .label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #8a9ab5;
+    }
+    .result-panel .score {
+      font-size: clamp(2.5rem, 8vw, 4rem);
+      font-weight: 900;
+      background: linear-gradient(90deg, #a8c0ff, #e94560);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+      margin: 0.3rem 0;
+    }
+    .result-panel .caption {
+      font-size: 0.85rem;
+      color: #8a9ab5;
+    }
+
+    /* ── Error panel ─────────────────────────────────────────────────────── */
+    .error-panel {
+      margin-top: 1.5rem;
+      padding: 1rem 1.2rem;
+      border-radius: 0.75rem;
+      background: rgba(233,69,96,0.12);
+      border: 1px solid rgba(233,69,96,0.35);
+      color: #f87171;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    .error-panel strong { display: block; margin-bottom: 0.25rem; }
+
+    /* ── Footer ──────────────────────────────────────────────────────────── */
+    footer {
+      margin-top: 2rem;
+      font-size: 0.75rem;
+      color: #4a5568;
+      text-align: center;
+    }
+    footer a { color: #6b7280; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <!-- ── Header ────────────────────────────────────────────────────────────── -->
+  <header>
+    <div class="badge">Machine Learning · Regression</div>
+    <h1>Student Performance Predictor</h1>
+    <p>Enter student details to predict the expected Math Score (0 – 100).</p>
+  </header>
+
+  <!-- ── Main Card ─────────────────────────────────────────────────────────── -->
+  <div class="card">
+    <form action="/predictdata" method="post" novalidate>
+
+      <!-- Demographic Information -->
+      <p class="section-title">Demographic Information</p>
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="gender">Gender</label>
+          <select id="gender" name="gender" required>
+            <option value="" disabled selected>Select gender</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="ethnicity">Race / Ethnicity</label>
+          <select id="ethnicity" name="ethnicity" required>
+            <option value="" disabled selected>Select group</option>
+            <option value="group A">Group A</option>
+            <option value="group B">Group B</option>
+            <option value="group C">Group C</option>
+            <option value="group D">Group D</option>
+            <option value="group E">Group E</option>
+          </select>
+        </div>
+
+        <div class="form-group full">
+          <label for="parental_level_of_education">Parental Level of Education</label>
+          <select id="parental_level_of_education" name="parental_level_of_education" required>
+            <option value="" disabled selected>Select education level</option>
+            <option value="some high school">Some High School</option>
+            <option value="high school">High School</option>
+            <option value="some college">Some College</option>
+            <option value="associate's degree">Associate's Degree</option>
+            <option value="bachelor's degree">Bachelor's Degree</option>
+            <option value="master's degree">Master's Degree</option>
+          </select>
+        </div>
+
+      </div>
+
+      <!-- Academic Factors -->
+      <p class="section-title">Academic Factors</p>
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="lunch">Lunch Type</label>
+          <select id="lunch" name="lunch" required>
+            <option value="" disabled selected>Select lunch type</option>
+            <option value="standard">Standard</option>
+            <option value="free/reduced">Free / Reduced</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="test_preparation_course">Test Preparation Course</label>
+          <select id="test_preparation_course" name="test_preparation_course" required>
+            <option value="" disabled selected>Select status</option>
+            <option value="completed">Completed</option>
+            <option value="none">None</option>
+          </select>
+        </div>
+
+      </div>
+
+      <!-- Exam Scores -->
+      <p class="section-title">Other Exam Scores</p>
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label for="reading_score">Reading Score (0 – 100)</label>
+          <input
+            type="number"
+            id="reading_score"
+            name="reading_score"
+            min="0" max="100"
+            placeholder="e.g. 72"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="writing_score">Writing Score (0 – 100)</label>
+          <input
+            type="number"
+            id="writing_score"
+            name="writing_score"
+            min="0" max="100"
+            placeholder="e.g. 68"
+            required
+          />
+        </div>
+
+      </div>
+
+      <button type="submit" class="btn-predict">🎯 Predict Math Score</button>
+    </form>
+
+    <!-- ── Prediction Result ─────────────────────────────────────────────── -->
+    {% if results is defined and results is not none %}
+    <div class="result-panel" role="region" aria-live="polite" aria-label="Prediction result">
+      <div class="label">Predicted Math Score</div>
+      <div class="score">{{ results }}</div>
+      <div class="caption">out of 100 &nbsp;·&nbsp; based on the provided student profile</div>
+    </div>
+    {% endif %}
+
+    <!-- ── Error Message ─────────────────────────────────────────────────── -->
+    {% if error is defined and error %}
+    <div class="error-panel" role="alert">
+      <strong>⚠ Prediction Error</strong>
+      {{ error }}
+    </div>
+    {% endif %}
+
+  </div><!-- /.card -->
+
+  <footer>
+    Built with Python · Scikit-Learn · Flask &nbsp;|&nbsp;
+    Dataset: <a href="https://www.kaggle.com/datasets/spscientist/students-performance-in-exams" target="_blank" rel="noopener">Kaggle Students Performance in Exams</a>
+  </footer>
+
+</body>
+</html>
